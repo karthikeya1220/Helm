@@ -10,7 +10,7 @@ import {
   FileText,
   Sparkles,
   LogOut,
-  ChevronRight,
+  Settings as SettingsIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -24,6 +24,7 @@ const navItems = [
   { href: '/deadlines', label: 'Deadlines', icon: Calendar },
   { href: '/notes', label: 'Notes', icon: FileText },
   { href: '/briefing', label: 'Briefing', icon: Sparkles },
+  { href: '/weekly', label: 'Weekly Review', icon: Calendar },
 ];
 
 interface SidebarProps {
@@ -99,6 +100,13 @@ export function Sidebar({ user, overdueCount = 0 }: SidebarProps) {
             <p className="text-sm font-medium truncate">{displayName}</p>
             <p className="text-xs text-muted-foreground truncate">{user.email}</p>
           </div>
+          <Link
+            href="/settings"
+            title="Settings"
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-sidebar-accent mr-1"
+          >
+            <SettingsIcon className="w-3.5 h-3.5 text-muted-foreground" />
+          </Link>
           <button
             onClick={handleLogout}
             title="Sign out"

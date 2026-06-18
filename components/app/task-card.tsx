@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useCompleteTask, useDeleteTask } from '@/hooks/use-tasks';
+import { useCompleteTask, useDeleteTask, useUpdateTask } from '@/hooks/use-tasks';
 
 interface TaskCardProps {
   task: Task;
@@ -35,6 +35,7 @@ export function TaskCard({ task, onEdit, compact = false }: TaskCardProps) {
   const [showDelete, setShowDelete] = useState(false);
   const completeTask = useCompleteTask();
   const deleteTask = useDeleteTask();
+  const updateTask = useUpdateTask();
 
   const isDone = task.status === 'done';
   const isOverdue =
@@ -47,6 +48,10 @@ export function TaskCard({ task, onEdit, compact = false }: TaskCardProps) {
   function handleDelete() {
     deleteTask.mutate(task.id);
     setShowDelete(false);
+  }
+
+  function handleCancel() {
+    updateTask.mutate({ id: task.id, status: 'cancelled' });
   }
 
   return (
@@ -128,6 +133,11 @@ export function TaskCard({ task, onEdit, compact = false }: TaskCardProps) {
               <DropdownMenuItem onClick={() => onEdit(task)}>
                 <Pencil className="w-3.5 h-3.5 mr-2" /> Edit
               </DropdownMenuItem>
+              {task.status !== 'cancelled' && (
+                <DropdownMenuItem onClick={handleCancel}>
+                  <Circle className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Cancel
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
                 onClick={() => setShowDelete(true)}

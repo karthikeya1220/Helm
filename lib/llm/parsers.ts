@@ -11,17 +11,29 @@ export function parseScoringResponse(raw: string): ScoreResult[] {
     const parsed = JSON.parse(clean);
     if (!Array.isArray(parsed)) throw new Error('Expected array');
     return parsed.filter(
-      (item: any) =>
+      (item: Record<string, unknown>) =>
         typeof item.task_id === 'string' &&
         typeof item.score === 'number' &&
         typeof item.reasoning === 'string'
     );
-  } catch (err) {
+  } catch {
     console.error('[parseScoringResponse] Failed to parse:', raw.slice(0, 200));
     return [];
   }
 }
-
+/**
+ * Extract arbitrary JSON from Gemini response.
+ */
+export function extractJson(response: unknown): unknown {
+  try {
+    const raw = extractText(response);
+    const clean = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    return JSON.parse(clean);
+  } catch {
+    console.error('[extractJson] Failed to parse');
+    return null;
+  }
+}
 /**
  * Extract text from a Gemini response, handling all candidate structures.
  */

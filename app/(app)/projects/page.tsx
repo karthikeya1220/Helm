@@ -21,6 +21,7 @@ import { Loader2, MoreHorizontal, Archive } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import type { Project } from '@/types';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const PROJECT_COLORS = [
   '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b',
@@ -37,7 +38,9 @@ type CreateForm = z.infer<typeof createSchema>;
 export default function ProjectsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [selectedColor, setSelectedColor] = useState(PROJECT_COLORS[0]);
-  const { data: projects, isLoading } = useProjects();
+  const [tab, setTab] = useState<'active' | 'archived'>('active');
+  
+  const { data: projects, isLoading } = useProjects(tab === 'archived');
   const createProject = useCreateProject();
   const archiveProject = useArchiveProject();
 
@@ -56,11 +59,19 @@ export default function ProjectsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-semibold">Projects</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{projects?.length ?? 0} active projects</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{projects?.length ?? 0} {tab} projects</p>
         </div>
-        <Button onClick={() => setFormOpen(true)} size="sm">
-          <Plus className="w-4 h-4 mr-1.5" /> New project
-        </Button>
+        <div className="flex items-center gap-3">
+          <Tabs value={tab} onValueChange={(v) => setTab(v as 'active' | 'archived')}>
+            <TabsList className="h-9">
+              <TabsTrigger value="active" className="text-xs">Active</TabsTrigger>
+              <TabsTrigger value="archived" className="text-xs">Archived</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Button onClick={() => setFormOpen(true)} size="sm">
+            <Plus className="w-4 h-4 mr-1.5" /> New project
+          </Button>
+        </div>
       </div>
 
       {/* Grid */}

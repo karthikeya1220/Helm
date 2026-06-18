@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, FileText, Loader2 } from 'lucide-react';
+import { Plus, Search, FileText, Loader2, Sparkles } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,6 +83,29 @@ export default function NotesPage() {
     setEditContent(note.content ?? '');
     setSavingStatus('idle');
   }
+
+  const extractTasks = useMutation({
+    mutationFn: async (noteId: string) => {
+      const res = await fetch('/api/ai/notes/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note_id: noteId }),
+      });
+      if (!res.ok) throw new Error('Failed to extract tasks');
+      const json = await res.json();
+      return json.data;
+    },
+    onSuccess: (data) => {
+      if (data && data.length > 0) {
+        toast.success(`Successfully extracted ${data.length} tasks!`);
+      } else {
+        toast.info('No actionable tasks found in this note.');
+      }
+    },
+    onError: () => {
+      toast.error('Failed to extract tasks. Please try again.');
+    },
+  });
 
   // Auto-save debounce
   const handleContentChange = (value: string) => {
@@ -170,9 +193,25 @@ export default function NotesPage() {
                 className="text-xl font-semibold border-none bg-transparent p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder="Untitled note"
               />
-              <span className="text-xs text-muted-foreground font-mono">
-                {savingStatus === 'saving' ? 'Saving...' : savingStatus === 'saved' ? 'Saved' : ''}
-              </span>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => selectedNote && extractTasks.mutate(selectedNote.id)}
+                  disabled={extractTasks.isPending || !editContent.trim()}
+                  className="h-8 text-xs bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 hover:text-indigo-300 border-indigo-500/20"
+                >
+                  {extractTasks.isPending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                  )}
+                  Extract Tasks
+                </Button>
+                <span className="text-xs text-muted-foreground font-mono min-w-[60px] text-right">
+                  {savingStatus === 'saving' ? 'Saving...' : savingStatus === 'saved' ? 'Saved' : ''}
+                </span>
+              </div>
             </div>
             <Textarea
               value={editContent}
