@@ -50,6 +50,8 @@ export interface Task {
   ai_score_computed_at?: string;
   ai_reasoning?: string;
   sort_order?: number;
+  external_id?: string;
+  external_source?: string;
   tags: string[];
   created_at: string;
   updated_at: string;
@@ -71,6 +73,19 @@ export interface Note {
   // Joined fields
   project?: Pick<Project, 'id' | 'name' | 'color'>;
   task?: Pick<Task, 'id' | 'title'>;
+}
+
+// ── Integrations ──────────────────────────────────────────────
+export interface Integration {
+  id: string;
+  user_id: string;
+  provider: 'linear' | 'google_calendar' | string;
+  access_token: string;
+  refresh_token?: string;
+  external_user_id?: string;
+  status: 'active' | 'error' | 'disconnected';
+  created_at: string;
+  updated_at: string;
 }
 
 // ── Daily Briefings ───────────────────────────────────────────

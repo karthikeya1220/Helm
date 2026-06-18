@@ -10,6 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SettingsIntegrations } from './integrations-form';
+
 export default function SettingsPage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -21,7 +24,7 @@ export default function SettingsPage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-8">
+    <div className="max-w-3xl mx-auto px-6 py-8">
       {/* Header */}
       <div className="flex items-start justify-between mb-8">
         <div>
@@ -29,17 +32,40 @@ export default function SettingsPage() {
             <SettingsIcon className="w-5 h-5 text-primary" />
             <h1 className="text-2xl font-semibold">Settings</h1>
           </div>
-          <p className="text-sm text-muted-foreground">Manage your profile and preferences.</p>
+          <p className="text-sm text-muted-foreground">Manage your profile, preferences, and integrations.</p>
         </div>
       </div>
 
       {isLoading ? (
         <div className="space-y-6">
-          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-10 w-64 rounded-lg mb-6" />
           <Skeleton className="h-40 w-full rounded-xl" />
         </div>
       ) : profile ? (
-        <SettingsForm profile={profile} />
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="mb-6 bg-transparent border-b rounded-none w-full justify-start h-auto p-0 gap-6">
+            <TabsTrigger
+              value="profile"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 pb-3"
+            >
+              Profile
+            </TabsTrigger>
+            <TabsTrigger
+              value="integrations"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 pb-3"
+            >
+              Integrations
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile" className="focus-visible:outline-none">
+            <SettingsForm profile={profile} />
+          </TabsContent>
+
+          <TabsContent value="integrations" className="focus-visible:outline-none">
+            <SettingsIntegrations />
+          </TabsContent>
+        </Tabs>
       ) : null}
     </div>
   );
@@ -87,60 +113,60 @@ function SettingsForm({ profile }: { profile: any }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="helm-surface rounded-xl p-6 space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
-                <User className="w-8 h-8 text-primary/60" />
-              </div>
-              <div>
-                <h3 className="font-medium text-lg">{profile?.email}</h3>
-                <p className="text-sm text-muted-foreground">Signed in via Supabase Auth</p>
-              </div>
-            </div>
+      <div className="helm-surface rounded-xl p-6 space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
+            <User className="w-8 h-8 text-primary/60" />
+          </div>
+          <div>
+            <h3 className="font-medium text-lg">{profile?.email}</h3>
+            <p className="text-sm text-muted-foreground">Signed in via Supabase Auth</p>
+          </div>
+        </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <div className="space-y-2">
-                <Label htmlFor="full_name">Display Name</Label>
-                <Input
-                  id="full_name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Darshan Karthikeya"
-                  className="max-w-md"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="timezone">Timezone</Label>
-                <Select value={timezone} onValueChange={setTimezone}>
-                  <SelectTrigger className="max-w-md">
-                    <SelectValue placeholder="Select a timezone" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {timezones.map((tz) => (
-                      <SelectItem key={tz} value={tz}>
-                        {tz}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  Used to generate daily briefings at the correct local time.
-                </p>
-              </div>
-            </div>
+        <div className="space-y-4 pt-4 border-t border-border">
+          <div className="space-y-2">
+            <Label htmlFor="full_name">Display Name</Label>
+            <Input
+              id="full_name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="e.g. Darshan Karthikeya"
+              className="max-w-md"
+            />
           </div>
 
-          <div className="flex justify-end">
-            <Button type="submit" disabled={updateProfile.isPending}>
-              {updateProfile.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              ) : (
-                <Save className="w-4 h-4 mr-2" />
-              )}
-              Save Changes
-            </Button>
+          <div className="space-y-2">
+            <Label htmlFor="timezone">Timezone</Label>
+            <Select value={timezone} onValueChange={setTimezone}>
+              <SelectTrigger className="max-w-md">
+                <SelectValue placeholder="Select a timezone" />
+              </SelectTrigger>
+              <SelectContent>
+                {timezones.map((tz) => (
+                  <SelectItem key={tz} value={tz}>
+                    {tz}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Used to generate daily briefings at the correct local time.
+            </p>
           </div>
-        </form>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={updateProfile.isPending}>
+          {updateProfile.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin mr-2" />
+          ) : (
+            <Save className="w-4 h-4 mr-2" />
+          )}
+          Save Changes
+        </Button>
+      </div>
+    </form>
   );
 }
