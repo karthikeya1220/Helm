@@ -1,26 +1,172 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Helm Dark Theme (default — always dark) ─────────────────── */
+:root {
+  /* Gray-950 base */
+  --background: oklch(0.10 0 0);
+  --foreground: oklch(0.97 0 0);
+
+  /* Cards / surfaces — gray-900 */
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(0.97 0 0);
+
+  /* Popovers */
+  --popover: oklch(0.14 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+
+  /* Primary — indigo-500 */
+  --primary: oklch(0.585 0.233 277.1);
+  --primary-foreground: oklch(0.985 0 0);
+
+  /* Secondary — gray-800 */
+  --secondary: oklch(0.21 0 0);
+  --secondary-foreground: oklch(0.85 0 0);
+
+  /* Muted — gray-800 */
+  --muted: oklch(0.21 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+
+  /* Accent — gray-800 */
+  --accent: oklch(0.21 0 0);
+  --accent-foreground: oklch(0.97 0 0);
+
+  /* Destructive — red-500 */
+  --destructive: oklch(0.628 0.258 29.23);
+
+  /* Borders — gray-800 */
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.585 0.233 277.1);
+
+  --radius: 0.5rem;
+
+  /* Sidebar — gray-900 */
+  --sidebar: oklch(0.12 0 0);
+  --sidebar-foreground: oklch(0.97 0 0);
+  --sidebar-primary: oklch(0.585 0.233 277.1);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.18 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
+  --sidebar-border: oklch(1 0 0 / 6%);
+  --sidebar-ring: oklch(0.585 0.233 277.1);
+}
+
+/* Keep dark class the same — app is always dark */
+.dark {
+  --background: oklch(0.10 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.14 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.585 0.233 277.1);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.21 0 0);
+  --secondary-foreground: oklch(0.85 0 0);
+  --muted: oklch(0.21 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.21 0 0);
+  --accent-foreground: oklch(0.97 0 0);
+  --destructive: oklch(0.628 0.258 29.23);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.585 0.233 277.1);
+  --sidebar: oklch(0.12 0 0);
+  --sidebar-foreground: oklch(0.97 0 0);
+  --sidebar-primary: oklch(0.585 0.233 277.1);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.18 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
+  --sidebar-border: oklch(1 0 0 / 6%);
+  --sidebar-ring: oklch(0.585 0.233 277.1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Custom scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
 }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.30 0 0);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.40 0 0);
+}
+
+/* ── Helm utility classes ─────────────────────────────────────── */
+.helm-surface {
+  background: oklch(0.14 0 0);
+  border: 1px solid oklch(1 0 0 / 8%);
+  border-radius: var(--radius);
+}
+
+.helm-surface-hover {
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.helm-surface-hover:hover {
+  background: oklch(0.17 0 0);
+  border-color: oklch(1 0 0 / 12%);
+}
+
+/* Risk badge colours */
+.risk-on-track { color: oklch(0.696 0.17 162.48); }
+.risk-at-risk   { color: oklch(0.769 0.188 70.08); }
+.risk-stalled   { color: oklch(0.755 0.182 75.88); }
+.risk-overdue   { color: oklch(0.628 0.258 29.23); }
