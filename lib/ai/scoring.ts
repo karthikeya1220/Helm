@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { TaskContext, ScoreResult } from '@/types';
-import { getModel } from '@/lib/gemini/client';
-import { buildScoringPrompt } from '@/lib/gemini/prompts';
-import { parseScoringResponse, extractText } from '@/lib/gemini/parsers';
+import { getModel } from '@/lib/llm/client';
+import { buildScoringPrompt } from '@/lib/llm/prompts';
+import { parseScoringResponse, extractText } from '@/lib/llm/parsers';
 import { getTasksForScoring } from '@/lib/db/tasks';
 
 export async function scoreTasks(

@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DailyBriefing, BriefingContext, TaskContext, DeadlineItem } from '@/types';
-import { getModel } from '@/lib/gemini/client';
-import { buildBriefingPrompt } from '@/lib/gemini/prompts';
-import { extractText } from '@/lib/gemini/parsers';
+import { getModel } from '@/lib/llm/client';
+import { buildBriefingPrompt } from '@/lib/llm/prompts';
+import { extractText } from '@/lib/llm/parsers';
 import { format, subDays, startOfDay } from 'date-fns';
 
 export async function buildBriefingContext(
