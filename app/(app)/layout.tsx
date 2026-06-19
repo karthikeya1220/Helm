@@ -1,6 +1,7 @@
 import { getUser } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/app/sidebar';
+import { AiSidebar } from '@/components/app/ai-sidebar';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -14,6 +15,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="flex-1 overflow-y-auto">
         {children}
       </main>
+
+      {/* Global AI Chief of Staff */}
+      <AiSidebar />
     </div>
   );
 }

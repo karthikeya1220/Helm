@@ -44,6 +44,9 @@ Generate the briefing with ONLY these sections (omit any section with no relevan
 ## Today's Top Priorities
 (List top 5 tasks with 1-sentence reasoning each, ranked by urgency)
 
+## Context-Aware Schedule
+(Look at the user's tasks tagged with 'Meeting' (these are hard calendar events). Identify the open time gaps between these meetings today. Suggest which specific tasks they should tackle in those gaps, mapping small effort 'S' tasks to short gaps, and large effort 'L' tasks to deep-work blocks)
+
 ## Overdue — Act Now
 (Only if there are overdue tasks. Direct, no fluff)
 

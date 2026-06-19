@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TaskCard } from '@/components/app/task-card';
 import { TaskForm } from '@/components/app/task-form';
+import { LogTimeDialog } from '@/components/app/log-time-dialog';
 import { useTasks } from '@/hooks/use-tasks';
 import { useProjects } from '@/hooks/use-projects';
 import type { Task } from '@/types';
@@ -15,18 +16,32 @@ export default function TasksPage() {
   const [status, setStatus] = useState('all');
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [subtaskParentId, setSubtaskParentId] = useState<string | undefined>();
+  const [logTimeTask, setLogTimeTask] = useState<Task | null>(null);
 
   const { data: tasks, isLoading } = useTasks({ status: status !== 'all' ? status : undefined, sort: 'ai_score' });
   const { data: projects = [] } = useProjects();
 
   function handleEdit(task: Task) {
     setEditingTask(task);
+    setSubtaskParentId(undefined);
     setFormOpen(true);
   }
 
   function handleAdd() {
     setEditingTask(null);
+    setSubtaskParentId(undefined);
     setFormOpen(true);
+  }
+
+  function handleAddSubtask(parentId: string) {
+    setEditingTask(null);
+    setSubtaskParentId(parentId);
+    setFormOpen(true);
+  }
+
+  function handleLogTime(task: Task) {
+    setLogTimeTask(task);
   }
 
   return (
@@ -86,9 +101,40 @@ export default function TasksPage() {
           </div>
         )}
 
-        {tasks?.map((task) => (
-          <TaskCard key={task.id} task={task} onEdit={handleEdit} />
-        ))}
+        {(() => {
+          const topLevelTasks = tasks?.filter(t => !t.parent_id) || [];
+          const subtasksByParent = (tasks || []).reduce((acc, t) => {
+            if (t.parent_id) {
+              if (!acc[t.parent_id]) acc[t.parent_id] = [];
+              acc[t.parent_id].push(t);
+            }
+            return acc;
+          }, {} as Record<string, Task[]>);
+
+          return topLevelTasks.map((task) => (
+            <div key={task.id} className="space-y-1">
+              <TaskCard 
+                task={task} 
+                onEdit={handleEdit} 
+                onAddSubtask={() => handleAddSubtask(task.id)} 
+                onLogTime={() => handleLogTime(task)}
+              />
+              {subtasksByParent[task.id] && subtasksByParent[task.id].length > 0 && (
+                <div className="pl-6 ml-2.5 border-l border-border/40 space-y-1">
+                  {subtasksByParent[task.id].map(subtask => (
+                    <TaskCard 
+                      key={subtask.id} 
+                      task={subtask} 
+                      onEdit={handleEdit} 
+                      onLogTime={() => handleLogTime(subtask)}
+                      compact 
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ));
+        })()}
       </div>
 
       <TaskForm
@@ -96,6 +142,13 @@ export default function TasksPage() {
         onOpenChange={setFormOpen}
         task={editingTask}
         projects={projects}
+        defaultParentId={subtaskParentId}
+      />
+      
+      <LogTimeDialog
+        open={!!logTimeTask}
+        onOpenChange={(open) => !open && setLogTimeTask(null)}
+        task={logTimeTask}
       />
     </div>
   );

@@ -39,6 +39,7 @@ export interface Task {
   id: string;
   user_id: string;
   project_id?: string;
+  parent_id?: string; // Phase 3: Subtasks
   title: string;
   description?: string;
   status: 'todo' | 'in_progress' | 'done' | 'cancelled';
@@ -57,6 +58,30 @@ export interface Task {
   updated_at: string;
   // Joined fields
   project?: Pick<Project, 'id' | 'name' | 'color'>;
+}
+
+export interface TimeLog {
+  id: string;
+  user_id: string;
+  task_id: string;
+  duration_minutes: number;
+  started_at: string;
+  ended_at?: string;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RecurrenceRule {
+  id: string;
+  user_id: string;
+  task_id: string;
+  frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  interval: number;
+  next_run_at: string;
+  last_run_at?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // ── Notes ─────────────────────────────────────────────────────

@@ -28,10 +28,12 @@ import { useCompleteTask, useDeleteTask, useUpdateTask } from '@/hooks/use-tasks
 interface TaskCardProps {
   task: Task;
   onEdit?: (task: Task) => void;
+  onAddSubtask?: () => void;
+  onLogTime?: () => void;
   compact?: boolean;
 }
 
-export function TaskCard({ task, onEdit, compact = false }: TaskCardProps) {
+export function TaskCard({ task, onEdit, onAddSubtask, onLogTime, compact = false }: TaskCardProps) {
   const [showDelete, setShowDelete] = useState(false);
   const completeTask = useCompleteTask();
   const deleteTask = useDeleteTask();
@@ -133,6 +135,16 @@ export function TaskCard({ task, onEdit, compact = false }: TaskCardProps) {
               <DropdownMenuItem onClick={() => onEdit(task)}>
                 <Pencil className="w-3.5 h-3.5 mr-2" /> Edit
               </DropdownMenuItem>
+              {onAddSubtask && (
+                <DropdownMenuItem onClick={() => onAddSubtask()}>
+                  <Plus className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Add Subtask
+                </DropdownMenuItem>
+              )}
+              {onLogTime && !isDone && (
+                <DropdownMenuItem onClick={() => onLogTime()}>
+                  <Circle className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Log Time
+                </DropdownMenuItem>
+              )}
               {task.status !== 'cancelled' && (
                 <DropdownMenuItem onClick={handleCancel}>
                   <Circle className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Cancel

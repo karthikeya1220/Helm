@@ -46,10 +46,11 @@ interface TaskFormProps {
   task?: Task | null;
   projects?: Project[];
   defaultProjectId?: string;
+  defaultParentId?: string;
 }
 
-export function TaskForm({ open, onOpenChange, task, projects = [], defaultProjectId }: TaskFormProps) {
-  const isEdit = !!task;
+export function TaskForm({ open, onOpenChange, task, projects = [], defaultProjectId, defaultParentId }: TaskFormProps) {
+  const isEdit = !!task?.id;
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -93,6 +94,7 @@ export function TaskForm({ open, onOpenChange, task, projects = [], defaultProje
       ...values,
       due_date: selectedDate ? format(selectedDate, 'yyyy-MM-dd') : undefined,
       project_id: values.project_id || undefined,
+      parent_id: defaultParentId || undefined,
     };
 
     if (isEdit && task) {

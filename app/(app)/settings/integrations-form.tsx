@@ -178,9 +178,41 @@ export function SettingsIntegrations() {
                 <p className="text-xs text-muted-foreground mt-1">Calendar and Gmail sync is enabled.</p>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    const promise = fetch('/api/integrations/google/sync-calendar', { method: 'POST' }).then(res => res.json());
+                    toast.promise(promise, {
+                      loading: 'Syncing calendar...',
+                      success: (data) => {
+                        qc.invalidateQueries({ queryKey: ['tasks'] });
+                        return `Synced ${data.count} calendar events!`;
+                      },
+                      error: 'Failed to sync calendar'
+                    });
+                  }}
+                >
                   <RefreshCw className="w-4 h-4 mr-2" />
-                  Sync Now
+                  Sync Calendar
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    const promise = fetch('/api/integrations/google/sync-gmail', { method: 'POST' }).then(res => res.json());
+                    toast.promise(promise, {
+                      loading: 'Parsing emails with AI...',
+                      success: (data) => {
+                        qc.invalidateQueries({ queryKey: ['tasks'] });
+                        return `Extracted ${data.count} tasks from Gmail!`;
+                      },
+                      error: 'Failed to parse emails'
+                    });
+                  }}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Sync Gmail
                 </Button>
               </div>
             </div>

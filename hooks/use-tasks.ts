@@ -103,3 +103,23 @@ export function useCompleteTask() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
   });
 }
+
+export function useLogTime() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ taskId, durationMinutes, notes }: { taskId: string; durationMinutes: number; notes?: string }) => {
+      const res = await fetch(`/api/tasks/${taskId}/time`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ duration_minutes: durationMinutes, notes }),
+      });
+      if (!res.ok) throw new Error('Failed to log time');
+      return (await res.json()).data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tasks'] });
+      toast.success('Time logged successfully');
+    },
+    onError: () => toast.error('Failed to log time'),
+  });
+}
